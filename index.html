@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanctuary - Private Wellness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FDFCF8">
+    <link rel="apple-touch-icon" href="icon.png">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c5dcc5',
+                            500: '#7a9e7a',
+                            800: '#3d4f3d',
+                        },
+                        'calm': '#FDFCF8', // Warm off-white
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Animations */
+        @keyframes burnAway {
+            0% { opacity: 1; filter: blur(0px); transform: scale(1); }
+            50% { opacity: 0.5; filter: blur(4px); transform: scale(0.95) translateY(-20px); }
+            100% { opacity: 0; filter: blur(10px); transform: scale(0.9) translateY(-50px); display: none; }
+        }
+        
+        .burning {
+            animation: burnAway 2s forwards ease-in-out;
+            pointer-events: none;
+        }
+
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            background-color: #FDFCF8;
+        }
+    </style>
+</head>
+<body class="text-stone-700 h-screen flex flex-col max-w-md mx-auto shadow-2xl overflow-hidden relative border-x border-stone-100">
+
+    <header class="p-6 pt-8 flex justify-between items-center bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+        <div>
+            <h1 class="text-2xl font-bold text-sage-800 tracking-tight">Sanctuary</h1>
+            <p id="greeting" class="text-sm text-stone-500 font-medium">Safe space. No tracking.</p>
+        </div>
+        <button onclick="toggleSettings()" class="p-2 rounded-full hover:bg-sage-100 transition-colors" aria-label="Settings">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sage-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </button>
+    </header>
+
+    <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar p-6 relative">
+        </main>
+
+    <button onclick="renderView('help')" class="absolute bottom-24 right-6 bg-rose-100 hover:bg-rose-200 text-rose-800 p-4 rounded-full shadow-lg transition-transform transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-rose-300 z-20" aria-label="Get Emergency Help">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+    </button>
+
+    <nav class="bg-white border-t border-stone-100 p-4 pb-6 flex justify-around items-center z-10">
+        <button onclick="renderView('mood')" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-sage-500 transition-colors w-16">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-xs font-medium">Check-in</span>
+        </button>
+        
+        <button onclick="renderView('journal')" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-sage-500 transition-colors w-16">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span class="text-xs font-medium">Journal</span>
+        </button>
+
+        <button onclick="renderView('insights')" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-sage-500 transition-colors w-16">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span class="text-xs font-medium">Reflect</span>
+        </button>
+    </nav>
+
+    <script>
+        // State Management
+        let currentMood = null;
+
+        // View Templates
+        const views = {
+            mood: `
+                <div class="fade-in space-y-8 mt-4">
+                    <div class="text-center space-y-2">
+                        <h2 class="text-2xl font-bold text-stone-800">How is your energy right now?</h2>
+                        <p class="text-stone-500 text-sm">No judgment, just checking in.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectMood('Sunny', this)" class="mood-btn p-6 rounded-2xl bg-orange-50 border border-orange-100 hover:bg-orange-100 transition-all flex flex-col items-center gap-2">
+                            <span class="text-3xl">☀️</span>
+                            <span class="text-stone-600 font-medium">Bright</span>
+                        </button>
+                        <button onclick="selectMood('Cloudy', this)" class="mood-btn p-6 rounded-2xl bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-all flex flex-col items-center gap-2">
+                            <span class="text-3xl">☁️</span>
+                            <span class="text-stone-600 font-medium">Cloudy</span>
+                        </button>
+                        <button onclick="selectMood('Stormy', this)" class="mood-btn p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-all flex flex-col items-center gap-2">
+                            <span class="text-3xl">⛈️</span>
+                            <span class="text-stone-600 font-medium">Stormy</span>
+                        </button>
+                        <button onclick="selectMood('Moon', this)" class="mood-btn p-6 rounded-2xl bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-all flex flex-col items-center gap-2">
+                            <span class="text-3xl">🌙</span>
+                            <span class="text-stone-600 font-medium">Resting</span>
+                        </button>
+                    </div>
+
+                    <div id="mood-feedback" class="hidden p-4 bg-sage-50 rounded-xl text-sage-800 text-center animate-pulse">
+                        <p>Noted gently. Take your time.</p>
+                    </div>
+                </div>
+            `,
+            
+            journal: `
+                <div class="fade-in space-y-6 h-full flex flex-col">
+                    <div class="space-y-1">
+                        <h2 class="text-2xl font-bold text-stone-800">Unburden your mind</h2>
+                        <p class="text-stone-500 text-sm">Write it down, then let it go.</p>
+                    </div>
+
+                    <div class="relative flex-1">
+                        <textarea id="journal-input" 
+                            class="w-full h-64 p-5 rounded-2xl bg-white border border-stone-100 shadow-inner resize-none focus:outline-none focus:ring-2 focus:ring-sage-200 text-stone-600 leading-relaxed placeholder-stone-300"
+                            placeholder="What's weighing on you? This space is private..."></textarea>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="burnEntry()" class="flex-1 bg-stone-200 hover:bg-stone-300 text-stone-600 font-semibold py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+                            </svg>
+                            Release (Burn)
+                        </button>
+                        <button onclick="saveEntry()" class="flex-1 bg-sage-500 hover:bg-sage-600 text-white font-semibold py-4 rounded-xl transition-colors shadow-lg shadow-sage-200">
+                            Keep Safe
+                        </button>
+                    </div>
+                </div>
+            `,
+
+            help: `
+                <div class="fade-in space-y-8 mt-8 text-center">
+                    <div class="p-6 bg-rose-50 rounded-2xl border border-rose-100">
+                        <h2 class="text-xl font-bold text-rose-800 mb-2">You are not alone.</h2>
+                        <p class="text-rose-700 text-sm mb-6">If you are in immediate danger, please reach out now.</p>
+                        
+                        <div class="space-y-3">
+                            <button class="w-full bg-rose-500 text-white py-3 rounded-xl font-bold text-lg shadow-lg hover:bg-rose-600">
+                                Call Emergency (988)
+                            </button>
+                            <button class="w-full bg-white text-rose-600 border border-rose-200 py-3 rounded-xl font-semibold hover:bg-rose-50">
+                                Text "HELLO" to 741741
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-sage-50 p-6 rounded-2xl">
+                        <h3 class="font-bold text-sage-800 mb-4">Grounding Exercise</h3>
+                        <div class="flex justify-center items-center h-24">
+                            <div class="w-16 h-16 bg-sage-200 rounded-full animate-ping opacity-75 absolute"></div>
+                            <div class="w-16 h-16 bg-sage-400 rounded-full relative flex items-center justify-center text-white font-bold text-xs">
+                                Breathe
+                            </div>
+                        </div>
+                        <p class="text-sage-700 text-sm mt-4">Match the circle's rhythm.</p>
+                    </div>
+                </div>
+            `,
+
+            insights: `
+                <div class="fade-in space-y-6">
+                     <div class="space-y-1">
+                        <h2 class="text-2xl font-bold text-stone-800">Your Reflection</h2>
+                        <p class="text-stone-500 text-sm">No streaks. No pressure.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                        <h3 class="font-bold text-stone-700 mb-4">This Week's Energy</h3>
+                        <div class="flex justify-between items-end h-32 px-2">
+                            <div class="w-8 bg-sage-100 rounded-t-lg h-1/2"></div>
+                            <div class="w-8 bg-sage-200 rounded-t-lg h-3/4"></div>
+                            <div class="w-8 bg-orange-100 rounded-t-lg h-full"></div>
+                            <div class="w-8 bg-stone-100 rounded-t-lg h-1/4"></div>
+                            <div class="w-8 bg-sage-100 rounded-t-lg h-2/3"></div>
+                        </div>
+                        <p class="text-center text-xs text-stone-400 mt-4">Just a gentle overview.</p>
+                    </div>
+
+                    <div class="bg-stone-50 p-6 rounded-2xl">
+                         <h3 class="font-bold text-stone-700 mb-2">Note</h3>
+                         <p class="text-sm text-stone-600 italic">"Recovery is not a straight line. It's a winding path, and that's okay."</p>
+                    </div>
+                </div>
+            `
+        };
+
+        // Render Function
+        function renderView(viewName) {
+            const contentDiv = document.getElementById('app-content');
+            
+            // Simple fade out
+            contentDiv.style.opacity = '0';
+            
+            setTimeout(() => {
+                contentDiv.innerHTML = views[viewName];
+                contentDiv.style.transition = 'opacity 0.3s ease';
+                contentDiv.style.opacity = '1';
+                
+                // Update active nav state (simple visual toggle)
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('text-sage-600'));
+                // Note: In a real app, we'd map buttons to IDs to highlight active state logic
+            }, 150);
+        }
+
+        // Logic Functions
+        function selectMood(mood, element) {
+            currentMood = mood;
+            
+            // Visual selection feedback
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-sage-400', 'bg-white');
+                btn.classList.add('opacity-50');
+            });
+            element.classList.remove('opacity-50');
+            element.classList.add('ring-2', 'ring-sage-400', 'bg-white');
+
+            // Show gentle feedback
+            const feedback = document.getElementById('mood-feedback');
+            feedback.classList.remove('hidden');
+        }
+
+        function burnEntry() {
+            const textarea = document.getElementById('journal-input');
+            if(textarea.value.trim() === "") return;
+
+            // Apply burn animation
+            textarea.classList.add('burning');
+            
+            setTimeout(() => {
+                textarea.value = "";
+                textarea.classList.remove('burning');
+                textarea.placeholder = "Gone. The slate is clean.";
+                // In a real app, this data is deliberately NOT sent to a server.
+            }, 2000);
+        }
+
+        function saveEntry() {
+            const textarea = document.getElementById('journal-input');
+            if(textarea.value.trim() === "") return;
+            
+            // Simulate saving
+            textarea.value = "Saved securely to your device.";
+            setTimeout(() => {
+                textarea.value = "";
+                renderView('mood'); // gentle redirect
+            }, 1000);
+        }
+
+        function toggleSettings() {
+            alert("Settings: \n- Notifications: OFF (Default)\n- Data: Local Storage Only\n- Theme: Gentle");
+        }
+
+        // Initialize
+        renderView('mood');
+       
+    // Service Worker Register for PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker Registered!', reg))
+                .catch(err => console.log('Service Worker Failed', err));
+        });
+    }
+</script>
+    
+</body>
+</html>
